@@ -1,0 +1,47 @@
+name: Test integration with Meltano
+
+on:
+  push:
+    paths:
+    - .github/workflows/integration.yml
+    - meltano.yml
+    - plugins/**
+  pull_request:
+    paths:
+    - .github/workflows/integration.yml
+    - meltano.yml
+    - plugins/**
+
+env:
+  FORCE_COLOR: 1
+
+jobs:
+  meltano:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version:
+        - '3.13'
+        - '3.12'
+        - '3.11'
+        - '3.10'
+        - '3.9'
+        - '3.8'
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      id: setup-python
+      with:
+        python-version: ${{ matrix.python-version }}
+    - uses: astral-sh/setup-uv@v5
+      with:
+        version: '>=0.5'
+    - env:
+        UV_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+      run: |
+        uv tool install meltano
+    - env:
+        MELTANO_VENV_BACKEND: uv
+        MELTANO_PYTHON: ${{ steps.setup-python.outputs.python-path }}
+      run: |
+        meltano run tap-smoke-test target-jsonl
