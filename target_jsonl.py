@@ -68,8 +68,9 @@ def persist_messages(
 
             state = None
         elif message_type == 'STATE':
-            logger.debug('Setting state to {}'.format(o['value']))
+            logger.info('Setting state to {}'.format(o['value']))
             state = o['value']
+            emit_state(state)
         elif message_type == 'SCHEMA':
             stream = o['stream']
             schemas[stream] = o['schema']
